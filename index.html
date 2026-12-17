@@ -183,7 +183,7 @@ function saveSt(e,id){e.preventDefault();const f=new FormData(e.target);
   commit(()=>{const s=st(id);if(s)Object.assign(s,v);else{nid=db.nextId++;db.students.push({id:nid,paidLessons:v.type=='pack'&&f.get('paid')?v.pack:0,active:true,...v})}},()=>go('card',nid))}
 
 // облако (Supabase). Ключ anon — публичный по замыслу, данные защищает вход + RLS
-const SUPA_URL='',SUPA_KEY='';
+const SUPA_URL='https://cipyqdjjiljjolhpnomx.supabase.co',SUPA_KEY='sb_publishable_crPQoC8nLQT8NQR5wLFs6A_4okvu-8q';
 let sb=null,ver=0;
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)};
 async function commit(fn,after){fn();save();render();after&&after();if(!sb)return;
