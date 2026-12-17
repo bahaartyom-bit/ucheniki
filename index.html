@@ -55,11 +55,16 @@ form .sl{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;borde
 .gap{position:absolute;left:4px;right:4px;margin-top:2px;border:1px dashed rgba(94,190,151,.35);border-radius:14px;display:flex;justify-content:center;align-items:flex-start;padding-top:6px;overflow:hidden;
   color:var(--acc);font-size:12px;cursor:pointer;opacity:.7;transition:.2s}
 .gap:hover{opacity:1;background:rgba(94,190,151,.1)}
+.seg{display:flex;padding:4px;gap:4px;margin:0 0 12px;border-radius:18px;background:var(--glass);border:var(--edge);box-shadow:var(--sh);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.seg button{flex:1;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--mut)}
+.seg button.on{background:linear-gradient(135deg,#5EBE97,#2E7D5B);color:#071D16;font-weight:600;box-shadow:0 0 18px rgba(94,190,151,.4)}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:9;padding:12px 18px;border-radius:16px;background:#0E3B2E;border:var(--edge);box-shadow:var(--sh)}
+body.out nav,body.out #fab{display:none}
 .now{position:absolute;left:52px;right:0;height:2px;background:var(--r);box-shadow:0 0 10px var(--r);z-index:3;pointer-events:none}
 </style></head><body>
 <header><button id="back" hidden aria-label="Назад">‹</button><h1 id="title"></h1></header>
 <main id="app"></main>
-<button id="fab" aria-label="Добавить ученика" onclick="go('form',{})">+</button>
+<button id="fab" aria-label="Добавить ученика" onclick="go('form',{teacher:tch})">+</button>
 <nav><button data-v="today" onclick="go('today')">День</button><button data-v="sched" onclick="go('sched')">Расписание</button><button data-v="list" onclick="go('list')">Ученики</button><button data-v="cash" onclick="go('cash')">Деньги</button></nav>
 <script>
 const DAYS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],ORDER=[1,2,3,4,5,6,0],SUB=['card','form'];
@@ -94,14 +99,17 @@ console.assert(status({id:-1,used0:5,paidLessons:12,type:'pack'})[1]=='оста�
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3),fmt=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const row=s=>{const[c,t]=status(s);return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><div class="grow" onclick="go('card',${s.id})"><b>${esc(s.name)}</b><div class="mut">${esc(db.teachers[s.teacher])} · ${t}</div></div></div>`};
 
+// выбранный преподаватель запоминается на этом устройстве
+let tch=+localStorage.getItem('tch')||0;
+const tsw=()=>`<div class="seg">${db.teachers.map((t,i)=>`<button class="${i==tch?'on':''}" onclick="tch=${i};localStorage.setItem('tch',${i});render()">${esc(t)}</button>`).join('')}</div>`;
 let view='today',arg=null,stack=[],day=new Date(),sd=day.getDay(),flt='all';
 const VIEWS={
 today:{t:()=>'День',h:()=>{const d=iso(day),wd=day.getDay();
-  const L=db.students.filter(s=>s.active&&tOf(s,wd)).sort((a,b)=>tOf(a,wd).localeCompare(tOf(b,wd)));
+  const L=db.students.filter(s=>s.active&&s.teacher==tch&&tOf(s,wd)).sort((a,b)=>tOf(a,wd).localeCompare(tOf(b,wd)));
   const sum=A=>A.reduce((a,s)=>a+fee(s),0),plan=sum(L),got=sum(L.filter(s=>['came','miss'].includes(db.marks[s.id+'_'+d])));
-  return`<div class="row"><button onclick="shift(-1)" aria-label="Предыдущий день">‹</button><b>${DAYS[wd]}, ${day.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</b><button onclick="shift(1)" aria-label="Следующий день">›</button></div>`+
+  return tsw()+`<div class="row"><button onclick="shift(-1)" aria-label="Предыдущий день">‹</button><b>${DAYS[wd]}, ${day.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</b><button onclick="shift(1)" aria-label="Следующий день">›</button></div>`+
   (plan?`<div class="card" style="display:block"><div class="row" style="margin:0"><span class="mut">Заработок за день</span><b class="big">${money(plan)}</b></div>
-  <div class="bar"><i style="width:${got*100/plan}%"></i></div><div class="row mut" style="margin:0"><span>Уже заработано: ${money(got)}</span><span>${db.teachers.map((t,i)=>`${esc(t)}: ${num(sum(L.filter(s=>s.teacher==i)))}`).join(' · ')}</span></div></div>`:'')+
+  <div class="bar"><i style="width:${got*100/plan}%"></i></div><div class="row mut" style="margin:0"><span>Уже заработано: ${money(got)}</span></div></div>`:'')+
   (L.map(s=>{const m=db.marks[s.id+'_'+d],[c,t]=status(s);return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><div class="grow" onclick="go('card',${s.id})"><b>${tOf(s,wd)} ${esc(s.name)} <span class="fee">+${money(fee(s))}</span></b><div class="mut">${esc(db.teachers[s.teacher])} · ${s.dur} мин · ${t}</div></div>`+
     (m?`<button onclick="mark(${s.id},'${d}',null)" title="Снять отметку">${MARK[m]} ✕</button>`:`<button class="p" onclick="mark(${s.id},'${d}','came')">Был</button><button onclick="miss(${s.id},'${d}')">Не пришёл</button>`)+`</div>`}).join('')||'<p class="mut">Занятий нет</p>')}},
 sched:{t:()=>'Расписание',h:()=>{const H=64,px=m=>m*H/60,heads=[],cols=[];
@@ -119,10 +127,10 @@ sched:{t:()=>'Расписание',h:()=>{const H=64,px=m=>m*H/60,heads=[],cols
   <div class="tl" style="height:${24*H}px"><div class="hrs">${[...Array(24).keys()].map(h=>`<div style="top:${px(h*60)}px">${h?hh(h):''}</div>`).join('')}</div>${cols.join('')}
   ${sd==now.getDay()?`<div class="now" style="top:${px(nm)}px"></div>`:''}</div>`}},
 list:{t:()=>'Ученики',h:()=>{const F={all:'Все',r:'Должники',y:'Скоро платить',arch:'Архив'};
-  const L=db.students.filter(s=>flt=='arch'?!s.active:s.active&&(flt=='all'||status(s)[0]==flt)).sort((a,b)=>a.name.localeCompare(b.name));
-  return`<div class="tabs">${Object.entries(F).map(([k,v])=>`<button class="${k==flt?'on':''}" onclick="flt='${k}';render()">${v}</button>`).join('')}</div>`+(L.map(row).join('')||'<p class="mut">Пусто</p>')}},
-cash:{t:()=>'Деньги',h:()=>{const mo=iso(new Date()).slice(0,7),sum=db.payments.filter(p=>p.date.startsWith(mo)).reduce((a,p)=>a+p.sum,0);
-  const R=db.students.filter(s=>s.active&&status(s)[0]!='g');
+  const L=db.students.filter(s=>s.teacher==tch&&(flt=='arch'?!s.active:s.active&&(flt=='all'||status(s)[0]==flt))).sort((a,b)=>a.name.localeCompare(b.name));
+  return tsw()+`<div class="tabs">${Object.entries(F).map(([k,v])=>`<button class="${k==flt?'on':''}" onclick="flt='${k}';render()">${v}</button>`).join('')}</div>`+(L.map(row).join('')||'<p class="mut">Пусто</p>')}},
+cash:{t:()=>'Деньги',h:()=>{const mo=iso(new Date()).slice(0,7),sum=db.payments.filter(p=>p.date.startsWith(mo)&&st(p.sid)?.teacher==tch).reduce((a,p)=>a+p.sum,0);
+  const R=db.students.filter(s=>s.active&&s.teacher==tch&&status(s)[0]!='g');
   return`<div class="card" style="display:block"><div class="mut">Получено в этом месяце</div><b style="font-size:26px">${money(sum)}</b></div><h3>Должники и скоро платить</h3>${R.map(row).join('')||'<p class="mut">Всё оплачено</p>'}`}},
 card:{t:id=>esc(st(id).name),h:id=>{const s=st(id),[c,t]=status(s);
   const H=Object.entries(db.marks).filter(([k])=>k.startsWith(id+'_')).sort().reverse().map(([k,v])=>`<div class="mut">${k.split('_')[1]} — ${MARK[v]}</div>`).join('');
@@ -152,19 +160,47 @@ function render(){const V=VIEWS[view];title.textContent=V.t(arg);app.innerHTML=V
 function go(v,a=null){if(SUB.includes(v))stack.push([view,arg]);else stack=[];view=v;arg=a;scrollTo(0,0);render()}
 back.onclick=()=>{[view,arg]=stack.pop();render()};
 function shift(n){day.setDate(day.getDate()+n);render()}
-function mark(id,d,v){if(v)db.marks[id+'_'+d]=v;else delete db.marks[id+'_'+d];save();render()}
+// изменения идут через commit: при конфликте с другим устройством берём свежие данные и повторяем
+function mark(id,d,v){commit(()=>{if(v)db.marks[id+'_'+d]=v;else delete db.marks[id+'_'+d]})}
 function miss(id,d){mark(id,d,confirm('Предупредил за 24 часа или раньше?\n\nОК — да, занятие НЕ списываем\nОтмена — нет, списываем')?'miss_ok':'miss')}
 function pay(id){const s=st(id);let sum,lessons=0;
-  if(s.type=='pack'){if(!confirm(`Принять ${money(s.price)} за ${s.pack} занятий?`))return;sum=s.price;lessons=s.pack;s.paidLessons+=s.pack}
+  if(s.type=='pack'){if(!confirm(`Принять ${money(s.price)} за ${s.pack} занятий?`))return;sum=s.price;lessons=s.pack}
   else{sum=+prompt('Сумма оплаты',s.price);if(!(sum>0))return}
-  db.payments.push({sid:id,date:iso(new Date()),sum,lessons});save();render()}
-function arch(id){const s=st(id);s.active=!s.active;save();render()}
+  commit(()=>{st(id).paidLessons+=lessons;db.payments.push({sid:id,date:iso(new Date()),sum,lessons})})}
+function arch(id){commit(()=>{const s=st(id);s.active=!s.active})}
 function saveSt(e,id){e.preventDefault();const f=new FormData(e.target);
   const v={name:f.get('name').trim(),phone:f.get('phone').trim(),note:f.get('note').trim(),teacher:+f.get('teacher'),slots:f.getAll('d').map(d=>({d:+d,t:f.get('t'+d)})),
     dur:+f.get('dur'),pack:+f.get('pack')||12,type:f.get('type'),price:+f.get('price'),used0:+f.get('used0')};
   if(!v.slots.length)return alert('Выбери хотя бы один день');if(v.slots.some(x=>!x.t))return alert('Укажи время для каждого дня');
-  let s=st(id);if(s)Object.assign(s,v);else{s={id:db.nextId++,paidLessons:v.type=='pack'&&f.get('paid')?v.pack:0,active:true,...v};db.students.push(s)}
-  save();go('list');go('card',s.id)}
+  let nid=id;go('list');
+  commit(()=>{const s=st(id);if(s)Object.assign(s,v);else{nid=db.nextId++;db.students.push({id:nid,paidLessons:v.type=='pack'&&f.get('paid')?v.pack:0,active:true,...v})}},()=>go('card',nid))}
+
+// облако (Supabase). Ключ anon — публичный по замыслу, данные защищает вход + RLS
+const SUPA_URL='',SUPA_KEY='';
+let sb=null,ver=0;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)};
+async function commit(fn,after){fn();save();render();after&&after();if(!sb)return;
+  for(let i=0;i<5;i++){
+    const r=await sb.from('state').update({data:db,ver:ver+1}).eq('id',1).eq('ver',ver).select('ver');
+    if(r.error)return toast('Не сохранилось в облако: '+r.error.message);
+    if(r.data.length){ver=r.data[0].ver;return}
+    await pull(true);fn();save();render()} // кто-то успел раньше — повторяем поверх свежих данных
+  toast('Не удалось сохранить, обнови страницу')}
+async function pull(quiet){const r=await sb.from('state').select('data,ver').eq('id',1).single();
+  if(r.error)return toast('Нет связи с облаком: '+r.error.message);
+  if(!r.data.data.students){ver=r.data.ver;return commit(()=>{})} // первый запуск: загружаем текущих учеников в облако
+  db=r.data.data;ver=r.data.ver;save();if(!quiet&&view!='form')render()}
+VIEWS.login={t:()=>'Вход',h:()=>`<form onsubmit="login(event)"><label>Почта</label><input name="e" type="email" required autocomplete="username">
+  <label>Пароль</label><input name="p" type="password" required autocomplete="current-password"><p><button class="p">Войти</button></p></form>`};
+async function login(e){e.preventDefault();const f=new FormData(e.target);
+  const r=await sb.auth.signInWithPassword({email:f.get('e'),password:f.get('p')});
+  if(r.error)return toast('Не вышло войти: '+r.error.message);start()}
+async function start(){
+  if(!(await sb.auth.getSession()).data.session){document.body.classList.add('out');return go('login')}
+  document.body.classList.remove('out');go('today');await pull();
+  sb.channel('state').on('postgres_changes',{event:'UPDATE',schema:'public',table:'state'},p=>{if(p.new.ver>ver){db=p.new.data;ver=p.new.ver;save();if(view!='form')render()}}).subscribe();
+  addEventListener('focus',()=>pull())}
 render();
+if(SUPA_URL)import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>{sb=m.createClient(SUPA_URL,SUPA_KEY);start()}).catch(()=>toast('Облако недоступно, работаю локально'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
