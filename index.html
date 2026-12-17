@@ -58,6 +58,7 @@ form .sl{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;borde
 .seg{display:flex;padding:4px;gap:4px;margin:0 0 12px;border-radius:18px;background:var(--glass);border:var(--edge);box-shadow:var(--sh);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .seg button{flex:1;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--mut)}
 .seg button.on{background:linear-gradient(135deg,#5EBE97,#2E7D5B);color:#071D16;font-weight:600;box-shadow:0 0 18px rgba(94,190,151,.4)}
+button.del{color:var(--r)}
 .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:9;padding:12px 18px;border-radius:16px;background:#0E3B2E;border:var(--edge);box-shadow:var(--sh)}
 body.out nav,body.out #fab{display:none}
 .now{position:absolute;left:52px;right:0;height:2px;background:var(--r);box-shadow:0 0 10px var(--r);z-index:3;pointer-events:none}
@@ -100,8 +101,12 @@ const mins=t=>+t.slice(0,2)*60+ +t.slice(3),fmt=m=>String(m/60|0).padStart(2,'0'
 const row=s=>{const[c,t]=status(s);return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><div class="grow" onclick="go('card',${s.id})"><b>${esc(s.name)}</b><div class="mut">${esc(db.teachers[s.teacher])} · ${t}</div></div></div>`};
 
 // выбранный преподаватель запоминается на этом устройстве
+// личная ссылка ?artem / ?bahodir закрепляет преподавателя на устройстве, ?all — снять
+const QT={artem:0,bahodir:1},q=location.search.slice(1);
+if(q in QT){localStorage.setItem('tch',QT[q]);localStorage.setItem('lock',q)}else if(q=='all')localStorage.removeItem('lock');
+const lock=localStorage.getItem('lock');if(lock)document.querySelector('link[rel=manifest]').href=`manifest-${lock}.json`;
 let tch=+localStorage.getItem('tch')||0;
-const tsw=()=>`<div class="seg">${db.teachers.map((t,i)=>`<button class="${i==tch?'on':''}" onclick="tch=${i};localStorage.setItem('tch',${i});render()">${esc(t)}</button>`).join('')}</div>`;
+const tsw=()=>lock?`<p class="mut" style="margin:0 0 10px">Преподаватель: <b>${esc(db.teachers[tch])}</b></p>`:`<div class="seg">${db.teachers.map((t,i)=>`<button class="${i==tch?'on':''}" onclick="tch=${i};localStorage.setItem('tch',${i});render()">${esc(t)}</button>`).join('')}</div>`;
 let view='today',arg=null,stack=[],day=new Date(),sd=day.getDay(),flt='all';
 const VIEWS={
 today:{t:()=>'День',h:()=>{const d=iso(day),wd=day.getDay();
@@ -138,7 +143,7 @@ card:{t:id=>esc(st(id).name),h:id=>{const s=st(id),[c,t]=status(s);
   return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><b>${t}</b></div>
   <div class="card" style="display:block;line-height:1.6">${s.note?`<div>📝 ${esc(s.note)}</div>`:''}<div>${esc(db.teachers[s.teacher])} · ${ORDER.filter(d=>tOf(s,d)).map(d=>DAYS[d]+' '+tOf(s,d)).join(', ')} · ${s.dur} мин</div>
   <div>${s.type=='pack'?`Абонемент ${s.pack} занятий`:'За каждое занятие'}: ${money(s.price)}</div>${s.phone?`<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</div>
-  <p><button class="p" onclick="pay(${id})">Принять оплату</button> <button onclick="go('form',st(${id}))">Изменить</button> <button onclick="arch(${id})">${s.active?'В архив':'Вернуть из архива'}</button></p>
+  <p><button class="p" onclick="pay(${id})">Принять оплату</button> <button onclick="go('form',st(${id}))">Изменить</button> <button onclick="arch(${id})">${s.active?'В архив':'Вернуть из архива'}</button> <button class="del" onclick="del(${id})">Удалить</button></p>
   <h3>Оплаты</h3>${P||'<div class="mut">нет</div>'}<h3>Посещения</h3>${H||'<div class="mut">нет</div>'}`}},
 form:{t:s=>s.id?'Изменить ученика':'Новый ученик',h:s=>`<form onsubmit="saveSt(event,${s.id||0})">
   <label>Имя</label><input name="name" required value="${esc(s.name||'')}">
@@ -167,6 +172,8 @@ function pay(id){const s=st(id);let sum,lessons=0;
   if(s.type=='pack'){if(!confirm(`Принять ${money(s.price)} за ${s.pack} занятий?`))return;sum=s.price;lessons=s.pack}
   else{sum=+prompt('Сумма оплаты',s.price);if(!(sum>0))return}
   commit(()=>{st(id).paidLessons+=lessons;db.payments.push({sid:id,date:iso(new Date()),sum,lessons})})}
+function del(id){if(!confirm(`Удалить ${st(id).name} навсегда?\n\nПропадут все отметки и оплаты этого ученика. Отменить нельзя.\n(Если просто перестал ходить — лучше «В архив».)`))return;
+  go('list');commit(()=>{db.students=db.students.filter(x=>x.id!=id);db.payments=db.payments.filter(x=>x.sid!=id);for(const k in db.marks)if(k.startsWith(id+'_'))delete db.marks[k]})}
 function arch(id){commit(()=>{const s=st(id);s.active=!s.active})}
 function saveSt(e,id){e.preventDefault();const f=new FormData(e.target);
   const v={name:f.get('name').trim(),phone:f.get('phone').trim(),note:f.get('note').trim(),teacher:+f.get('teacher'),slots:f.getAll('d').map(d=>({d:+d,t:f.get('t'+d)})),
