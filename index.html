@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071D16"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ученики">
+<title>Ученики</title>
+<style>
+/* палитра Midnight Emerald */
+:root{--bg:#071D16;--c1:#0E3B2E;--c2:#174D38;--c3:#2E7D5B;--acc:#5EBE97;--tx:#D6F7E8;--mut:rgba(214,247,232,.55);--g:#5EBE97;--y:#F5C46B;--r:#FF7A7A;--H:64px;
+  --glass:linear-gradient(135deg,rgba(214,247,232,.11),rgba(214,247,232,.03));--edge:1px solid rgba(214,247,232,.14);--sh:inset 0 1px 0 rgba(255,255,255,.14),0 8px 28px rgba(0,0,0,.3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px -apple-system,"SF Pro Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;padding-bottom:120px;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(35% 30% at -5% 25%,#2E7D5Baa,transparent 70%),radial-gradient(35% 30% at 105% 65%,#5EBE9766,transparent 70%),radial-gradient(70% 45% at 50% 115%,#174D38,transparent 70%),var(--bg)}
+.card,button,nav,input,select,.th{background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:var(--edge);box-shadow:var(--sh)}
+header{position:sticky;top:0;z-index:5;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;max-width:760px;margin:auto;background:linear-gradient(var(--bg) 40%,transparent)}
+header h1{font-size:28px;font-weight:700;letter-spacing:-.5px;margin:0;flex:1}
+main{padding:0 16px;max-width:760px;margin:auto}
+h3{font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--mut);margin:24px 0 8px}
+a{color:var(--acc)}
+.card{border-radius:20px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.grow{flex:1;cursor:pointer}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 12px var(--c)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+button{font:inherit;border-radius:14px;padding:9px 14px;color:var(--tx);cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.96)}
+button.p,.tabs button.on{background:linear-gradient(135deg,#5EBE97,#2E7D5B);color:#071D16;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 22px rgba(94,190,151,.45)}
+nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:28px;padding:6px;display:flex;gap:4px;z-index:5}
+nav button{flex:1;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:22px;padding:11px 0;font-size:14px;color:var(--mut)}
+nav button.on{background:rgba(94,190,151,.2);color:var(--tx);font-weight:600}
+#fab{position:fixed;right:20px;bottom:96px;width:58px;height:58px;border-radius:50%;font-size:30px;z-index:5;background:linear-gradient(135deg,#5EBE97,#2E7D5B);color:#071D16;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 30px rgba(94,190,151,.6)}
+form label{display:block;margin:14px 0 6px;font-size:13px;color:var(--mut)}
+input,select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;color:var(--tx);outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+select option{background:var(--c1)}
+input[type=time]{color-scheme:dark}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+form .sl{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;border-radius:14px;background:var(--glass);border:var(--edge);color:var(--tx);cursor:pointer}
+.sl input[type=checkbox]{width:auto;accent-color:#5EBE97;box-shadow:none}.sl b{width:24px}.sl input[type=time]{padding:6px 8px;flex:1;min-width:0}
+.sl:has(:checked){border-color:var(--acc);background:rgba(94,190,151,.18)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px}
+/* расписание-таймлайн */
+.tlh,.tl{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px}
+.stk{position:sticky;top:58px;z-index:4;padding-bottom:10px;background:linear-gradient(var(--bg) 75%,transparent)}
+.th{border-radius:18px;padding:10px;text-align:center;font-weight:600}
+.th small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+.tl{position:relative}
+.hrs{position:relative}.hrs div{position:absolute;right:2px;transform:translateY(-50%);font-size:11px;color:var(--mut)}
+.col{position:relative;border-radius:18px;border:1px solid rgba(214,247,232,.07);background:repeating-linear-gradient(to bottom,rgba(214,247,232,.07) 0 1px,transparent 1px var(--H)),rgba(7,29,22,.35)}
+.les{position:absolute;margin-top:2px;border-radius:14px;padding:4px 10px;overflow:hidden;cursor:pointer;font-size:14px;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(135deg,rgba(94,190,151,.38),rgba(46,125,91,.22));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:var(--edge);border-left:4px solid var(--c);box-shadow:var(--sh)}
+.fee,.th small.fee{color:var(--acc);font-weight:600;white-space:nowrap}
+.big{font-size:24px;color:var(--acc);text-shadow:0 0 18px rgba(94,190,151,.5)}
+.bar{height:8px;border-radius:8px;background:rgba(214,247,232,.08);margin:10px 0 8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#2E7D5B,#5EBE97);box-shadow:0 0 12px #5EBE97;transition:width .4s}
+.les span{font-size:12px;color:var(--mut);white-space:nowrap}
+.gap{position:absolute;left:4px;right:4px;margin-top:2px;border:1px dashed rgba(94,190,151,.35);border-radius:14px;display:flex;justify-content:center;align-items:flex-start;padding-top:6px;overflow:hidden;
+  color:var(--acc);font-size:12px;cursor:pointer;opacity:.7;transition:.2s}
+.gap:hover{opacity:1;background:rgba(94,190,151,.1)}
+.now{position:absolute;left:52px;right:0;height:2px;background:var(--r);box-shadow:0 0 10px var(--r);z-index:3;pointer-events:none}
+</style></head><body>
+<header><button id="back" hidden aria-label="Назад">‹</button><h1 id="title"></h1></header>
+<main id="app"></main>
+<button id="fab" aria-label="Добавить ученика" onclick="go('form',{})">+</button>
+<nav><button data-v="today" onclick="go('today')">День</button><button data-v="sched" onclick="go('sched')">Расписание</button><button data-v="list" onclick="go('list')">Ученики</button><button data-v="cash" onclick="go('cash')">Деньги</button></nav>
+<script>
+const DAYS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],ORDER=[1,2,3,4,5,6,0],SUB=['card','form'];
+const MARK={came:'Был',miss:'Пропуск, списан',miss_ok:'Пропуск, предупредил'};
+// shortcut: данные хранятся только в этом браузере (localStorage); для двух преподавателей и телефонов — перенести в облачную базу
+const KEY='students-v3';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{teachers:['Артём','Баходир'],nextId:2,
+  students:[
+    {id:1,name:'Камила',phone:'',note:'строгий муж',teacher:0,slots:[2,4,6].map(d=>({d,t:'13:00'})),dur:60,type:'pack',pack:12,price:1200000,paidLessons:12,used0:5,active:true},
+    {id:2,name:'Нилюфар',phone:'',note:'',teacher:0,slots:[{d:1,t:'13:00'},{d:2,t:'14:00'},{d:3,t:'13:00'},{d:4,t:'14:00'},{d:5,t:'13:00'}],dur:60,type:'pack',pack:20,price:2000000,paidLessons:20,used0:0,active:true},
+    {id:3,name:'Артур',phone:'',note:'',teacher:0,slots:[1,3,5].map(d=>({d,t:'14:00'})),dur:60,type:'per',pack:12,price:60000,paidLessons:0,used0:0,active:true},
+    {id:4,name:'Валерия',phone:'',note:'',teacher:0,slots:[{d:2,t:'12:00'},{d:4,t:'12:00'},{d:0,t:'15:00'}],dur:60,type:'pack',pack:12,price:1200000,paidLessons:12,used0:0,active:true}],
+  marks:{},payments:[]};
+db.nextId=Math.max(db.nextId,5);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const iso=d=>d.toLocaleDateString('sv');
+const money=n=>n.toLocaleString('ru-RU')+' сум';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const st=id=>db.students.find(s=>s.id==id);
+// заработок за один урок: абонемент делится на число занятий
+const fee=s=>s.type=='pack'?Math.round(s.price/s.pack):s.price,num=n=>n.toLocaleString('ru-RU');
+const tOf=(s,d)=>((s.slots||[]).find(x=>x.d==d)||{}).t;
+const hh=h=>String(h).padStart(2,'0')+':00';
+
+// списано = прошло до начала учёта + все отметки, кроме пропуска с предупреждением
+const charged=s=>s.used0+Object.entries(db.marks).filter(([k,v])=>k.startsWith(s.id+'_')&&v!='miss_ok').length;
+function status(s){const c=charged(s);
+  if(s.type=='pack'){const l=s.paidLessons-c;return[l<=0?'r':l<=2?'y':'g',l<0?`долг ${-l} зан.`:`осталось ${l} зан.`]}
+  const b=db.payments.filter(p=>p.sid==s.id).reduce((a,p)=>a+p.sum,0)-c*s.price;
+  return[b<0?'r':'g',b<0?`долг ${money(-b)}`:`баланс ${money(b)}`]}
+console.assert(status({id:-1,used0:5,paidLessons:12,type:'pack'})[1]=='осталось 7 зан.','status pack');
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3),fmt=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const row=s=>{const[c,t]=status(s);return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><div class="grow" onclick="go('card',${s.id})"><b>${esc(s.name)}</b><div class="mut">${esc(db.teachers[s.teacher])} · ${t}</div></div></div>`};
+
+let view='today',arg=null,stack=[],day=new Date(),sd=day.getDay(),flt='all';
+const VIEWS={
+today:{t:()=>'День',h:()=>{const d=iso(day),wd=day.getDay();
+  const L=db.students.filter(s=>s.active&&tOf(s,wd)).sort((a,b)=>tOf(a,wd).localeCompare(tOf(b,wd)));
+  const sum=A=>A.reduce((a,s)=>a+fee(s),0),plan=sum(L),got=sum(L.filter(s=>['came','miss'].includes(db.marks[s.id+'_'+d])));
+  return`<div class="row"><button onclick="shift(-1)" aria-label="Предыдущий день">‹</button><b>${DAYS[wd]}, ${day.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</b><button onclick="shift(1)" aria-label="Следующий день">›</button></div>`+
+  (plan?`<div class="card" style="display:block"><div class="row" style="margin:0"><span class="mut">Заработок за день</span><b class="big">${money(plan)}</b></div>
+  <div class="bar"><i style="width:${got*100/plan}%"></i></div><div class="row mut" style="margin:0"><span>Уже заработано: ${money(got)}</span><span>${db.teachers.map((t,i)=>`${esc(t)}: ${num(sum(L.filter(s=>s.teacher==i)))}`).join(' · ')}</span></div></div>`:'')+
+  (L.map(s=>{const m=db.marks[s.id+'_'+d],[c,t]=status(s);return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><div class="grow" onclick="go('card',${s.id})"><b>${tOf(s,wd)} ${esc(s.name)} <span class="fee">+${money(fee(s))}</span></b><div class="mut">${esc(db.teachers[s.teacher])} · ${s.dur} мин · ${t}</div></div>`+
+    (m?`<button onclick="mark(${s.id},'${d}',null)" title="Снять отметку">${MARK[m]} ✕</button>`:`<button class="p" onclick="mark(${s.id},'${d}','came')">Был</button><button onclick="miss(${s.id},'${d}')">Не пришёл</button>`)+`</div>`}).join('')||'<p class="mut">Занятий нет</p>')}},
+sched:{t:()=>'Расписание',h:()=>{const H=64,px=m=>m*H/60,heads=[],cols=[];
+  db.teachers.forEach((t,ti)=>{
+    const L=db.students.filter(s=>s.active&&s.teacher==ti&&tOf(s,sd)).map(s=>({s,a:mins(tOf(s,sd)),b:mins(tOf(s,sd))+s.dur})).sort((x,y)=>x.a-y.a);
+    const lanes=[];L.forEach(x=>{let i=lanes.findIndex(e=>e<=x.a);if(i<0)i=lanes.push(0)-1;lanes[i]=x.b;x.l=i}); // одновременные занятия — рядом
+    const n=lanes.length||1,gaps=[];let end=0;
+    L.forEach(x=>{if(x.a-end>=30)gaps.push([end,x.a]);end=Math.max(end,x.b)});if(1440-end>=30)gaps.push([end,1440]);
+    heads.push(`<div class="th">${esc(t)}<small>${L.length} зан. · ${gaps.length} окон</small><small class="fee">+${money(L.reduce((a,x)=>a+fee(x.s),0))}</small></div>`);
+    cols.push(`<div class="col">`+gaps.map(([a,b])=>`<div class="gap" style="top:${px(a)}px;height:${px(b-a)-4}px" onclick="go('form',{teacher:${ti},slots:[{d:${sd},t:'${fmt(a)}'}]})">＋ окно ${fmt(a)} → ${fmt(b)}</div>`).join('')
+      +L.map(x=>`<div class="les" style="--c:var(--${status(x.s)[0]});top:${px(x.a)}px;height:${px(x.b-x.a)-4}px;left:calc(${x.l*100/n}% + 4px);width:calc(${100/n}% - 8px)" onclick="go('card',${x.s.id})"><b>${esc(x.s.name)}</b><span>${fmt(x.a)} → ${fmt(x.b)}</span><span class="fee">+${num(fee(x.s))}</span></div>`).join('')+`</div>`)});
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  return`<div class="stk"><div class="tabs">${ORDER.map(d=>`<button class="${d==sd?'on':''}" onclick="sd=${d};render()">${DAYS[d]}</button>`).join('')}</div>
+  <div class="tlh"><div></div>${heads.join('')}</div></div>
+  <div class="tl" style="height:${24*H}px"><div class="hrs">${[...Array(24).keys()].map(h=>`<div style="top:${px(h*60)}px">${h?hh(h):''}</div>`).join('')}</div>${cols.join('')}
+  ${sd==now.getDay()?`<div class="now" style="top:${px(nm)}px"></div>`:''}</div>`}},
+list:{t:()=>'Ученики',h:()=>{const F={all:'Все',r:'Должники',y:'Скоро платить',arch:'Архив'};
+  const L=db.students.filter(s=>flt=='arch'?!s.active:s.active&&(flt=='all'||status(s)[0]==flt)).sort((a,b)=>a.name.localeCompare(b.name));
+  return`<div class="tabs">${Object.entries(F).map(([k,v])=>`<button class="${k==flt?'on':''}" onclick="flt='${k}';render()">${v}</button>`).join('')}</div>`+(L.map(row).join('')||'<p class="mut">Пусто</p>')}},
+cash:{t:()=>'Деньги',h:()=>{const mo=iso(new Date()).slice(0,7),sum=db.payments.filter(p=>p.date.startsWith(mo)).reduce((a,p)=>a+p.sum,0);
+  const R=db.students.filter(s=>s.active&&status(s)[0]!='g');
+  return`<div class="card" style="display:block"><div class="mut">Получено в этом месяце</div><b style="font-size:26px">${money(sum)}</b></div><h3>Должники и скоро платить</h3>${R.map(row).join('')||'<p class="mut">Всё оплачено</p>'}`}},
+card:{t:id=>esc(st(id).name),h:id=>{const s=st(id),[c,t]=status(s);
+  const H=Object.entries(db.marks).filter(([k])=>k.startsWith(id+'_')).sort().reverse().map(([k,v])=>`<div class="mut">${k.split('_')[1]} — ${MARK[v]}</div>`).join('');
+  const P=db.payments.filter(p=>p.sid==id).map(p=>`<div class="mut">${p.date} — ${money(p.sum)}${p.lessons?` (+${p.lessons} зан.)`:''}</div>`).join('');
+  return`<div class="card"><span class="dot" style="--c:var(--${c})"></span><b>${t}</b></div>
+  <div class="card" style="display:block;line-height:1.6">${s.note?`<div>📝 ${esc(s.note)}</div>`:''}<div>${esc(db.teachers[s.teacher])} · ${ORDER.filter(d=>tOf(s,d)).map(d=>DAYS[d]+' '+tOf(s,d)).join(', ')} · ${s.dur} мин</div>
+  <div>${s.type=='pack'?`Абонемент ${s.pack} занятий`:'За каждое занятие'}: ${money(s.price)}</div>${s.phone?`<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</div>
+  <p><button class="p" onclick="pay(${id})">Принять оплату</button> <button onclick="go('form',st(${id}))">Изменить</button> <button onclick="arch(${id})">${s.active?'В архив':'Вернуть из архива'}</button></p>
+  <h3>Оплаты</h3>${P||'<div class="mut">нет</div>'}<h3>Посещения</h3>${H||'<div class="mut">нет</div>'}`}},
+form:{t:s=>s.id?'Изменить ученика':'Новый ученик',h:s=>`<form onsubmit="saveSt(event,${s.id||0})">
+  <label>Имя</label><input name="name" required value="${esc(s.name||'')}">
+  <label>Телефон</label><input name="phone" type="tel" value="${esc(s.phone||'')}">
+  <label>Заметка</label><input name="note" value="${esc(s.note||'')}">
+  <label>Преподаватель</label><select name="teacher">${db.teachers.map((t,i)=>`<option value="${i}" ${s.teacher==i?'selected':''}>${esc(t)}</option>`).join('')}</select>
+  <label>Дни и время</label><div class="slots">${ORDER.map(d=>`<label class="sl"><input type="checkbox" name="d" value="${d}" ${tOf(s,d)?'checked':''}><b>${DAYS[d]}</b><input type="time" name="t${d}" value="${tOf(s,d)||(s.slots||[])[0]?.t||'13:00'}"></label>`).join('')}</div>
+  <label>Длительность, мин</label><select name="dur"><option ${s.dur!=90?'selected':''}>60</option><option ${s.dur==90?'selected':''}>90</option></select>
+  <label>Оплата</label><select name="type"><option value="pack" ${s.type!='per'?'selected':''}>Абонемент</option><option value="per" ${s.type=='per'?'selected':''}>За каждое занятие</option></select>
+  <label>Занятий в абонементе</label><input name="pack" type="number" min="1" value="${s.pack||12}">
+  <label>Цена (абонемента или одного занятия)</label><input name="price" type="number" min="0" required value="${s.price||''}">
+  <label>Уже прошло занятий (до начала учёта)</label><input name="used0" type="number" min="0" value="${s.used0||0}">
+  ${s.id?'':'<label><input type="checkbox" name="paid" checked style="width:auto"> Текущий абонемент уже оплачен</label>'}
+  <p><button class="p">Сохранить</button></p></form>`}};
+
+function render(){const V=VIEWS[view];title.textContent=V.t(arg);app.innerHTML=V.h(arg);back.hidden=!stack.length;fab.hidden=view=='form';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
+  if(view=='sched'){const f=document.querySelector('.les');scrollTo(0,f?f.getBoundingClientRect().top+scrollY-200:8*64)}}
+function go(v,a=null){if(SUB.includes(v))stack.push([view,arg]);else stack=[];view=v;arg=a;scrollTo(0,0);render()}
+back.onclick=()=>{[view,arg]=stack.pop();render()};
+function shift(n){day.setDate(day.getDate()+n);render()}
+function mark(id,d,v){if(v)db.marks[id+'_'+d]=v;else delete db.marks[id+'_'+d];save();render()}
+function miss(id,d){mark(id,d,confirm('Предупредил за 24 часа или раньше?\n\nОК — да, занятие НЕ списываем\nОтмена — нет, списываем')?'miss_ok':'miss')}
+function pay(id){const s=st(id);let sum,lessons=0;
+  if(s.type=='pack'){if(!confirm(`Принять ${money(s.price)} за ${s.pack} занятий?`))return;sum=s.price;lessons=s.pack;s.paidLessons+=s.pack}
+  else{sum=+prompt('Сумма оплаты',s.price);if(!(sum>0))return}
+  db.payments.push({sid:id,date:iso(new Date()),sum,lessons});save();render()}
+function arch(id){const s=st(id);s.active=!s.active;save();render()}
+function saveSt(e,id){e.preventDefault();const f=new FormData(e.target);
+  const v={name:f.get('name').trim(),phone:f.get('phone').trim(),note:f.get('note').trim(),teacher:+f.get('teacher'),slots:f.getAll('d').map(d=>({d:+d,t:f.get('t'+d)})),
+    dur:+f.get('dur'),pack:+f.get('pack')||12,type:f.get('type'),price:+f.get('price'),used0:+f.get('used0')};
+  if(!v.slots.length)return alert('Выбери хотя бы один день');if(v.slots.some(x=>!x.t))return alert('Укажи время для каждого дня');
+  let s=st(id);if(s)Object.assign(s,v);else{s={id:db.nextId++,paidLessons:v.type=='pack'&&f.get('paid')?v.pack:0,active:true,...v};db.students.push(s)}
+  save();go('list');go('card',s.id)}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
